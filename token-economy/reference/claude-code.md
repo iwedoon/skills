@@ -20,7 +20,7 @@ The terminal and the VS Code extension read the same `~/.claude/settings.json` a
 
 | Key | Effect |
 |---|---|
-| `skillOverrides` | per skill: `off` hides it, `user-invocable-only` hides it from the model and keeps `/name`, `name-only` drops the description. Does not affect plugin skills: manage those with `/plugin` |
+| `skillOverrides` | per skill: `off` hides it, `user-invocable-only` hides it from the model and keeps `/name`, `name-only` drops the description. Works for skills synced from the claude.ai account (`anthropic-skills:*`), not for skills of plugins from a marketplace: manage those with `/plugin` |
 | `enabledPlugins` | `"<plugin>@<marketplace>": false` turns a plugin off with its skills and MCP servers |
 | `disableWorkflows` | `true` removes dynamic workflows, which start many agents |
 | `disableClaudeAiConnectors` | `true` turns off **all** claude.ai connectors. To keep some, disable the others in `/mcp` for the project |

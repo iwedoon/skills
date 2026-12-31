@@ -10,7 +10,7 @@ FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_token
 def last_context(transcript):
     """Return (tokens, model) of the last main-chat answer, or None."""
     result = None
-    with open(transcript, encoding="utf-8") as lines:
+    with open(transcript, encoding="utf-8", errors="replace") as lines:
         for line in lines:
             try:
                 entry = json.loads(line)

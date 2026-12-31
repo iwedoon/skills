@@ -64,6 +64,15 @@ def cost(model, usage):
     ) / 1_000_000
 
 
+def parse_time(stamp):
+    """Return the time of an answer, or None if it is missing or broken. No zone means UTC."""
+    try:
+        moment = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
 def bucket(tokens):
     return next((name for limit, name in BUCKETS if tokens < limit), "over 400k")
 
@@ -86,7 +95,7 @@ def read(root, since):
         parts = path.relative_to(root).parts
         subagent = "subagents" in parts
         session = parts[parts.index("subagents") - 1] if subagent else path.stem
-        with open(path, encoding="utf-8") as lines:
+        with open(path, encoding="utf-8", errors="replace") as lines:
             for line in lines:
                 try:
                     entry = json.loads(line)
@@ -101,10 +110,10 @@ def read(root, since):
                     title = first_words(message)
                     if title:
                         titles[session] = title
-                usage, stamp = message.get("usage"), entry.get("timestamp")
-                if entry.get("type") != "assistant" or not usage or not stamp or not message.get("id"):
+                usage, moment = message.get("usage"), parse_time(entry.get("timestamp"))
+                if entry.get("type") != "assistant" or not usage or not moment or not message.get("id"):
                     continue
-                if datetime.fromisoformat(stamp.replace("Z", "+00:00")) < since:
+                if moment < since:
                     continue
                 answers[message["id"]] = {
                     "session": session, "model": message.get("model", "unknown"), "usage": usage,
@@ -132,7 +141,8 @@ def report(answers, titles, top, show_titles):
         if answer["subagent"]:
             chat["sub"] += spent
         else:
-            chat["max"] = max(chat["max"], tokens)
+            # The answer stays in the chat, so it counts too, as in context_size.py.
+            chat["max"] = max(chat["max"], tokens + (answer["usage"].get("output_tokens") or 0))
     total = sum(models.values())
     lines = [f"Total: ${total:.2f} at API list prices, {len(chats)} chats"]
     for heading, table in (("By model", models), ("By context size of the request", sizes)):

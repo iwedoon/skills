@@ -61,6 +61,23 @@ class TokenScriptsTest(unittest.TestCase):
         self.assertTrue(answers["b"]["subagent"])
         self.assertEqual(titles, {"chat": "hello there"})
 
+    def test_broken_lines_do_not_stop_the_report(self):
+        number, naive, missing = (answer(name, {"input_tokens": 1}) for name in ("number", "naive", "missing"))
+        number["timestamp"] = 1767175200
+        naive["timestamp"] = NOW.replace(tzinfo=None).isoformat()
+        del missing["timestamp"]
+        path = self.write("project/chat.jsonl", number, naive, missing)
+        path.write_bytes(b"\xff\xfe bad bytes\n" + path.read_bytes())
+        answers, _ = read(self.root, NOW - timedelta(days=7))
+        self.assertEqual(list(answers), ["naive"])
+        self.assertEqual(last_context(path), (1, "claude-opus-5-6"))
+
+    def test_both_scripts_measure_the_context_the_same_way(self):
+        path = self.write("project/chat.jsonl", answer("a", {"input_tokens": 9000, "output_tokens": 3000}))
+        answers, _ = read(self.root, NOW - timedelta(days=7))
+        self.assertEqual(last_context(path)[0], 12000)
+        self.assertRegex(report(answers, {}, 5, False), r"max context +12k")
+
     def test_titles_are_hidden_by_default_and_unknown_models_are_named(self):
         answers = {"a": {"session": "chat", "model": "claude-opus-5-6", "subagent": False,
                          "usage": {"input_tokens": 1000}},
