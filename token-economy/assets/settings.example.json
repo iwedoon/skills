@@ -1,0 +1,16 @@
+{
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
+  "disableWorkflows": true,
+  "skillOverrides": {
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:pdf": "off",
+    "keybindings-help": "user-invocable-only"
+  },
+  "enabledPlugins": {
+    "postman@claude-plugins-official": false
+  }
+}
