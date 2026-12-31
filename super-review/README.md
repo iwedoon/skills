@@ -46,4 +46,4 @@
 
 ## Лицензия
 
-MIT, см. `LICENSE` в корне репозитория. Части, взятые у Matt Pocock и Anthropic, тоже под MIT, их тексты в `licenses/`.
+MIT, см. [LICENSE](https://github.com/iwedoon/skills/blob/main/LICENSE). Части, взятые у Matt Pocock и Anthropic, тоже под MIT, их тексты в `licenses/`.
