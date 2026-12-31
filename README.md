@@ -43,3 +43,7 @@
 Баги ищет встроенный `/code-review` Claude Code: скилл его вызывает, а не копирует. Источники остальных частей в `super-review/CREDITS.md`, их лицензии в `super-review/licenses/`.
 
 Проверено на маленьких тестовых проектах. На больших проектах и PR в GitHub пока не проверялось.
+
+## Лицензия
+
+MIT, см. `LICENSE`. Части, взятые у Matt Pocock и Anthropic, тоже под MIT, их тексты в `super-review/licenses/`.
